@@ -8,7 +8,7 @@ TODO: one paragraph. Who it is for, what the website does, what the app does, an
 
 ## Where we are
 
-- **Done:** nothing yet. The repo is a fresh copy of the Data X You hybrid template: a Next.js web app, an Expo app with email code sign-in, shared packages, a `profiles` table with its access-rule test, CI.
+- **Done:** nothing yet. The repo is a fresh copy of the Inventur Labs hybrid template: a Next.js web app, an Expo app with email code sign-in, shared packages, a `profiles` table with its access-rule test, CI.
 - **Next:** Phase 0 in `docs/03-PHASE-PLAN.md`.
 
 ## The docs are the contract
@@ -60,7 +60,7 @@ User-facing copy never uses em dashes (owner preference). Use a period, comma or
 
 ## Services and decisions
 
-- GitHub: `Data-X-You/TODO`. Vercel project: TODO. Domain: TODO. Expo project: TODO. Bundle id and package: `com.dataxyou.TODO`.
+- GitHub: `Inventur-Labs/TODO`. Vercel project: TODO. Domain: TODO. Expo project: TODO. Bundle id and package: `com.inventurlabs.TODO`.
 - Supabase project refs: dev `TODO`, prod `TODO`.
 - Email: sign-in codes, never links. Custom SMTP through Resend before launch; the template is `supabase/templates/sign-in-code.html`.
 - Things only the owner can do: TODO (domain and DNS, Apple and Google developer accounts, store listings, paid accounts, legal pages, anything customer-facing that needs their voice).

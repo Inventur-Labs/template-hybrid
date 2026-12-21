@@ -1,6 +1,6 @@
 # template-hybrid
 
-Data X You starter for a product with a website and a native app on one Supabase backend: a pnpm and Turborepo workspace with a Next.js web app (deployed on Vercel) and an Expo app for iOS and Android (built with EAS), sharing code and database types.
+Inventur Labs starter for a product with a website and a native app on one Supabase backend: a pnpm and Turborepo workspace with a Next.js web app (deployed on Vercel) and an Expo app for iOS and Android (built with EAS), sharing code and database types.
 
 It carries the conventions our projects share: docs as the project contract, row-level security with a test for every table, configuration that fails loudly, no em dashes in customer-facing copy, and no AI attribution in git. The mobile app starts with a working sign-in: email, then a 6-digit code.
 
@@ -63,7 +63,7 @@ Both apps use React 19.3.0, pinned to the exact version React Native is built fo
 
 5. In the Supabase dashboard, under **Authentication > Emails**, paste `supabase/templates/sign-in-code.html` into both the **Confirm sign up** and **Magic link** templates, with the subject `Your <App name> code: {{ .Token }}`. In the Email provider settings, set the email OTP length to 6. Before real people sign in, set up custom SMTP (we use Resend); the built-in sender is for testing only.
 6. In Vercel: **Add New > Project > Import Git Repository**, pick the repo, set **Root Directory** to `apps/web`, add the web environment variables and deploy. Vercel recognizes the Turborepo workspace and installs from the root.
-7. Connect EAS (needs an Expo account in the Data X You organization), from `apps/mobile`:
+7. Connect EAS (needs an Expo account in the Inventur Labs organization), from `apps/mobile`:
 
    ```bash
    npm install --global eas-cli

@@ -24,10 +24,10 @@ TODO: what this is, who it is for, and the one thing it must do well.
 
 | Service | Account / project | Notes |
 | --- | --- | --- |
-| GitHub | `Data-X-You/TODO` | |
+| GitHub | `Inventur-Labs/TODO` | |
 | Supabase | dev `TODO`, prod `TODO` | Project refs |
 | Vercel | TODO | Connected to the repo, Root Directory `apps/web`; pushes to `main` deploy |
-| Expo (EAS) | TODO | Project under the Data X You organization |
+| Expo (EAS) | TODO | Project under the Inventur Labs organization |
 | Apple Developer | TODO | Team and App Store Connect app |
 | Google Play Console | TODO | App and service account for submissions |
 | Domain | TODO | Registrar and DNS host |
