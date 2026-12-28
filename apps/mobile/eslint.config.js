@@ -26,6 +26,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Build configuration runs in Node.js.
+    files: ['*.js'],
+    languageOptions: { globals: { __dirname: 'readonly' } },
+  },
+  {
     ignores: ['dist/**', 'coverage/**', '.expo/**'],
   },
 ]);
