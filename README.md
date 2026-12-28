@@ -155,14 +155,14 @@ Every project uses the same tools (ADR-002 in `docs/02-ARCHITECTURE.md`). Each o
 
 ### Website
 
-1. **Google Analytics:** create a GA4 property for the product with a Web data stream. Put its measurement ID in `NEXT_PUBLIC_GA_MEASUREMENT_ID`, for Production only. Page views are automatic; send other events with `track()` from `apps/web/src/lib/analytics.ts`, using the names listed there.
+1. **Google Analytics:** create a GA4 property for the product with a Web data stream. Put its measurement ID in `NEXT_PUBLIC_GA_MEASUREMENT_ID`, for Production only. Google records full page addresses, so in the data stream open **Redact data** and list any query parameters that could hold personal information. Page views are automatic; send other events with `track()` from `apps/web/src/lib/analytics.ts`, using the names listed there. Settle the consent question in `docs/04-OPEN-QUESTIONS.md` before you switch it on.
 2. **Sentry:** create a Next.js project. Set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (marked Sensitive) in Vercel. What is sent is decided in `apps/web/src/lib/monitoring.ts`.
-3. **UptimeRobot:** add an HTTP(s) monitor for `https://<domain>/api/health`. It answers 200 when the site and Supabase both work, and 503 when Supabase does not.
+3. **UptimeRobot:** add an HTTP(s) monitor for `https://<domain>/api/health`. It answers 200 when the site and Supabase both work, and 503 when Supabase does not. It does not open a page, so add a second monitor for the home page.
 
 ### Mobile app
 
 1. **Google Analytics:** in the product's GA4 property, link a Firebase project and add the iOS and Android apps. Save the two files Firebase gives you as `apps/mobile/google-services.json` and `apps/mobile/GoogleService-Info.plist` and commit them (they hold identifiers, not secrets). Set `EXPO_PUBLIC_ANALYTICS_ENABLED=true` in the **production** EAS environment, then make a new build. Until both files are there, no Firebase code goes into the app. Send events with `track()` from `apps/mobile/src/lib/analytics.ts`.
-2. **Sentry:** create a React Native project. Set `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (sensitive) in the preview and production EAS environments. After an `eas update`, run `npx sentry-expo-upload-sourcemaps dist`.
+2. **Sentry:** create a React Native project. Set `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (sensitive) in the preview and production EAS environments. After an `eas update`, run `eas env:exec --environment production 'npx sentry-expo-upload-sourcemaps dist'` (or `preview`), so the upload gets those values.
 3. **UptimeRobot:** an app has no address to watch, so watch its backend. Deploy the function with `supabase functions deploy health`, then add an HTTP(s) monitor for `https://<project-ref>.supabase.co/functions/v1/health`. It answers 200 when the database does, and 503 when it does not.
 
 With Firebase switched on, iOS builds with dynamic frameworks (`apps/mobile/app.config.js`), which some native packages do not support. Check a development build on both platforms before relying on it.
