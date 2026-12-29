@@ -12,6 +12,7 @@ Each phase ends with something the owner can see and use.
 - [ ] EAS project connected (`eas init` in `apps/mobile`); environment variables set for each EAS environment
 - [ ] Sign-in email template pasted into the Supabase dashboard
 - [ ] GA4 property and Sentry project created and their values set (README, Analytics and monitoring)
+- [ ] The four Enhanced measurement options in the README turned off in GA4
 - [ ] UptimeRobot monitors added
 - [ ] CI green on `main`; branch protection on
 
