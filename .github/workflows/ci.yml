@@ -57,18 +57,36 @@ jobs:
         run: supabase start -x studio,imgproxy
       - name: Access-rule tests (supabase/tests)
         run: node scripts/test-db.mjs
-      - name: The health check answers
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the website on this database
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
+          export NEXT_PUBLIC_SITE_URL=http://localhost:3000
+          nohup pnpm dev:web > /tmp/website.log 2>&1 &
+      - name: The website's health check answers
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:3000/api/health
+      - name: The health function answers
         run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors http://127.0.0.1:54321/functions/v1/health
-      - name: The health check notices a stopped database
+      - name: Both notice a stopped database
         run: |
           docker stop "$(docker ps --quiet --filter name=supabase_db)"
-          sleep 16 # an answer is kept for 15 seconds
-          code=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:54321/functions/v1/health)
-          echo "Answered $code"
-          test "$code" = 503
-      - name: Show the function's logs
+          sleep 16 # the function keeps an answer for 15 seconds
+          for address in http://localhost:3000/api/health http://127.0.0.1:54321/functions/v1/health; do
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' "$address")
+            echo "$address answered $code"
+            test "$code" = 503
+          done
+      - name: Show the logs
         if: failure()
         run: |
+          tail -n 60 /tmp/website.log || true
           curl --silent http://127.0.0.1:54321/functions/v1/health || true
           docker logs --tail 60 "$(docker ps --quiet --filter name=supabase_edge_runtime)"
 
