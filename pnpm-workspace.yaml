@@ -16,6 +16,11 @@ allowBuilds:
   unrs-resolver: true
   # Ships prebuilt binaries; its script only compiles from source as a fallback.
   '@parcel/watcher': false
+  # These work without their install scripts: Sentry's command-line tool comes
+  # as a prebuilt package, and the other two only print notices or set defaults.
+  '@sentry/cli': false
+  '@firebase/util': false
+  protobufjs: false
 
 minimumReleaseAgeExclude:
   - '@expo/cli@58.1.23'

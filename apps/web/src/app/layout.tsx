@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { Colors } from '@repo/shared';
 import type { Metadata, Viewport } from 'next';
 
+import { GoogleAnalytics } from '@/components/google-analytics';
 import { siteUrl } from '@/lib/env';
 import { site } from '@/lib/site';
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Analytics />
+        <GoogleAnalytics />
       </body>
     </html>
   );

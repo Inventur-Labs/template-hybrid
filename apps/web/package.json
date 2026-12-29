@@ -13,6 +13,7 @@
   "dependencies": {
     "@repo/db": "workspace:*",
     "@repo/shared": "workspace:*",
+    "@sentry/nextjs": "^11.29.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "@vercel/analytics": "^2.0.1",

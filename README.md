@@ -77,7 +77,7 @@ Both apps use React 19.3.0, pinned to the exact version React Native is built fo
 
 8. In GitHub: **Settings > Branches**, protect `main` and require the CI checks.
 
-You need Node 24 (see `.nvmrc`; 22.13 or later also works), pnpm (`corepack enable` picks the version in `package.json`) and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). For the simulators: Xcode (Mac only) and Android Studio.
+You need Node 24.12 or later (see `.nvmrc`; the Firebase packages require it), pnpm (`corepack enable` picks the version in `package.json`) and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). For the simulators: Xcode (Mac only) and Android Studio.
 
 ## Run it
 
@@ -125,23 +125,47 @@ Each app has its own `.env.example`. Copy it to `.env.local` in the same folder.
 
 **Web** (`apps/web`; on Vercel under **Project Settings > Environment Variables**):
 
-| Variable                               | Required            | What it is                                                                        |
-| -------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Yes                 | Supabase project URL                                                              |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes                 | Publishable key (`sb_publishable_...`). Public by design; RLS does the protecting |
-| `SUPABASE_SECRET_KEY`                  | Only for admin code | Secret key (`sb_secret_...`). Server only. Bypasses RLS                           |
-| `NEXT_PUBLIC_SITE_URL`                 | Yes                 | Canonical address, no trailing slash. Used for metadata, robots and the sitemap   |
+| Variable                                            | Required            | What it is                                                                        |
+| --------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                          | Yes                 | Supabase project URL                                                              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`              | Yes                 | Publishable key (`sb_publishable_...`). Public by design; RLS does the protecting |
+| `SUPABASE_SECRET_KEY`                               | Only for admin code | Secret key (`sb_secret_...`). Server only. Bypasses RLS                           |
+| `NEXT_PUBLIC_SITE_URL`                              | Yes                 | Canonical address, no trailing slash. Used for metadata, robots and the sitemap   |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`                     | No                  | GA4 measurement ID (`G-...`). Blank turns analytics off                           |
+| `NEXT_PUBLIC_SENTRY_DSN`                            | No                  | Sentry address for error reports. Blank turns reporting off                       |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | No                  | Upload source maps during the build. The token is a secret                        |
 
 **Mobile** (`apps/mobile`; for builds, in EAS environment variables):
 
-| Variable                               | What it is                                     |
-| -------------------------------------- | ---------------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase project URL                           |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key. Compiled into the app; public |
+| Variable                                            | What it is                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`                          | Supabase project URL                                                                  |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`              | Publishable key. Compiled into the app; public                                        |
+| `EXPO_PUBLIC_SENTRY_DSN`                            | Optional. Sentry address for error reports. Blank turns reporting off                 |
+| `EXPO_PUBLIC_ANALYTICS_ENABLED`                     | Optional. `true` turns on Google Analytics. Production only                           |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional. Upload source maps during EAS builds. The token is a secret, so only in EAS |
 
 Never put a secret in a `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*` variable. Anything the mobile app needs a secret for runs in a Supabase Edge Function. Use the new Supabase API keys and leave the legacy `anon` and `service_role` keys disabled.
 
 When you add a public variable that the build reads, it is covered by the `NEXT_PUBLIC_*` and `EXPO_PUBLIC_*` patterns in `turbo.json`. A build-time variable with another name must be added to `env` there, or Turborepo hides it from the build.
+
+## Analytics and monitoring
+
+Every project uses the same tools (ADR-002 in `docs/02-ARCHITECTURE.md`). Each one is off until its values are set.
+
+### Website
+
+1. **Google Analytics:** create a GA4 property for the product with a Web data stream. Put its measurement ID in `NEXT_PUBLIC_GA_MEASUREMENT_ID`, for Production only. In the data stream, open the **Enhanced measurement** settings and turn off **Page changes based on browser history events** (under Page views, advanced settings), **Site search**, **Form interactions** and **File downloads**. The site counts its own page views, without the query string, and these four would count them twice or send addresses and searches past that. Send other events with `track()` from `apps/web/src/lib/analytics.ts`, using the names listed there. Settle the consent question in `docs/04-OPEN-QUESTIONS.md` before you switch it on.
+2. **Sentry:** create a Next.js project. Set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (marked Sensitive) in Vercel. What is sent is decided in `apps/web/src/lib/monitoring.ts`.
+3. **UptimeRobot:** add an HTTP(s) monitor for `https://<domain>/api/health`. It answers 200 when the site and the database both work, and 503 when the database does not. It calls `health_check()` in the database, so push the migrations first. It does not open a page, so add a second monitor for the home page.
+
+### Mobile app
+
+1. **Google Analytics:** in the product's GA4 property, link a Firebase project and add the iOS and Android apps. Save the two files Firebase gives you as `apps/mobile/google-services.json` and `apps/mobile/GoogleService-Info.plist` and commit them (they hold identifiers, not secrets). Set `EXPO_PUBLIC_ANALYTICS_ENABLED=true` in the **production** EAS environment, then make a new build. Until both files are there, no Firebase code goes into the app. Send events with `track()` from `apps/mobile/src/lib/analytics.ts`.
+2. **Sentry:** create a React Native project. Set `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (sensitive) in the preview and production EAS environments. After an `eas update`, run `eas env:exec --environment production 'npx sentry-expo-upload-sourcemaps dist'` (or `preview`), so the upload gets those values.
+3. **UptimeRobot:** an app has no address to watch, so watch its backend. Deploy the function with `supabase functions deploy health`, then add an HTTP(s) monitor for `https://<project-ref>.supabase.co/functions/v1/health`. It answers 200 when the database does, and 503 when it does not.
+
+With Firebase switched on, iOS builds with dynamic frameworks (`apps/mobile/app.config.js`), which some native packages do not support. Check a development build on both platforms before relying on it.
 
 ## Database
 

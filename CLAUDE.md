@@ -21,6 +21,8 @@ Read `docs/` before proposing changes. `docs/00-README.md` is the map. The ADRs 
 - `apps/mobile/`: the app (Expo Router). `src/app/_layout.tsx` holds the splash screen and the sign-in guard; `(tabs)/` is the signed-in app.
 - `packages/shared/` (`@repo/shared`): code both apps need to agree on: environment checks, brand tokens, Zod schemas that mirror database constraints. No screen, browser or device code.
 - `packages/db/` (`@repo/db`): generated database types. Never edit `database.types.ts` by hand.
+- `apps/web/src/lib/analytics.ts` (Google Analytics, `track()`, which addresses Google may see), `apps/web/src/lib/monitoring.ts` (what Sentry may collect), `apps/web/src/app/api/health/` (UptimeRobot; asks the database through `health_check()`).
+- `apps/mobile/src/lib/analytics.ts` (Google Analytics, `track()`), `apps/mobile/src/lib/monitoring.ts` (Sentry), `apps/mobile/app.config.js` (switches their native parts on), `supabase/functions/health/` (UptimeRobot).
 - `supabase/`: migrations, access-rule tests and the sign-in email, for both apps.
 - `scripts/`: repo checks. Keep scripts as files here rather than long inline commands.
 
@@ -51,6 +53,7 @@ Never add AI attribution anywhere. No Co-Authored-By trailers, no "Generated wit
 ## Environment and secrets
 
 - Environment values have no fallbacks by design (`requireEnv` in `packages/shared`). Missing configuration must fail loudly; never add a default to make an error go away.
+- The one exception is analytics and error reporting (ADR-002): blank means off. Never send names, emails, health details or typed text to either.
 - Only the publishable key reaches the browser or the app. The secret key is used only in `apps/web/src/lib/supabase/admin.ts`, which imports `server-only`. Everything in the mobile app is public; anything it needs a secret for runs in a Supabase Edge Function. Never print or commit a secret.
 - Each app has its own `.env.local`, pointing at the dev project. Vercel and EAS hold the deployed values.
 
