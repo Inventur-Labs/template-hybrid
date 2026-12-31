@@ -18,6 +18,25 @@ It carries the conventions our projects share: docs as the project contract, row
 
 Both apps use React 19.3.0, pinned to the exact version React Native is built for. Keep them on the same version: two copies of React in one workspace break the mobile app.
 
+## Start here
+
+To look at the template itself, or after you made a project from it (then use its own name). New computer? Do [Set up a computer](CONTRIBUTING.md#set-up-a-computer-once) first.
+
+```powershell
+gh repo clone Inventur-Labs/template-hybrid
+cd template-hybrid
+fnm use --install-if-missing
+corepack enable
+pnpm install
+Copy-Item apps/web/.env.example apps/web/.env.local
+Copy-Item apps/mobile/.env.example apps/mobile/.env.local
+pnpm dev:web
+```
+
+Open http://localhost:3000. You should see the starter page. The app starts with `pnpm dev:mobile`. To sign in or save something, start the local database first with `supabase start` (needs Docker Desktop). The example settings already point at it.
+
+How we work together, and what a merge publishes: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Start a project from it
 
 1. On GitHub, click **Use this template**, name the repo, and clone it.
@@ -41,15 +60,15 @@ Both apps use React 19.3.0, pinned to the exact version React Native is built fo
    pnpm install
    ```
 
-   ```bash
-   cp apps/web/.env.example apps/web/.env.local
+   ```powershell
+   Copy-Item apps/web/.env.example apps/web/.env.local
    ```
 
-   ```bash
-   cp apps/mobile/.env.example apps/mobile/.env.local
+   ```powershell
+   Copy-Item apps/mobile/.env.example apps/mobile/.env.local
    ```
 
-   Fill both in (see [Environment variables](#environment-variables)).
+   Put your own project in both once you have it, in step 4 (see [Environment variables](#environment-variables)).
 
 4. Create a Supabase project (dev first), then link it and push the migrations:
 
