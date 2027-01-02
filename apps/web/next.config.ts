@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Do not write tooling instruction files into the repository. CLAUDE.md is hand-written.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   // Workspace packages ship TypeScript source; Next.js compiles them.
   transpilePackages: ['@repo/shared', '@repo/db'],
 
